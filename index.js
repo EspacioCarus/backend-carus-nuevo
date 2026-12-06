@@ -18,6 +18,14 @@ app.use((req, _res, next) => { console.log('REQ', req.method, req.path); next();
 
 app.get('/', (_req, res) => res.send('Backend Espacio Carus ✅ (06/12/2026)'));
 app.get('/health', (_req, res) => res.json({ ok: true }));
+// Diagnóstico sin datos sensibles: ¿funciona el permiso de Google (Gmail/Calendar)?
+app.get('/estado', async (_req, res) => {
+  const faltan = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN', 'EMAIL_USER'].filter(k => !(process.env[k] || '').trim());
+  let google_ok = false, error = null;
+  try { await googleAuth().getAccessToken(); google_ok = true; }
+  catch (e) { error = String((e.response && e.response.data && e.response.data.error) || e.message || e).slice(0, 80); }
+  res.json({ version: '06/12/2026', faltan, google_ok, error });
+});
 
 // ---------------------------------------------------------------- Google (Gmail + Calendar)
 function googleAuth() {
