@@ -28,10 +28,13 @@ function limpiar(c) {
 const emailValido = e => /^[^\s@<>()",;]+@[^\s@<>()",;]+\.[a-z]{2,}$/i.test(e || '');
 
 function fechaLarga(iso) {
-  try {
-    const t = new Date(iso + 'T12:00:00Z').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' });
-    return t.charAt(0).toUpperCase() + t.slice(1);
-  } catch (e) { return iso; }
+  // Sin Intl: funciona igual en Node y en Google Apps Script
+  const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const p = String(iso || '').split('-').map(Number);
+  if (p.length !== 3 || !p[0]) return String(iso || '');
+  const d = new Date(Date.UTC(p[0], p[1] - 1, p[2], 12));
+  return `${DIAS[d.getUTCDay()]}, ${p[2]} de ${MESES[p[1] - 1]}`;
 }
 const nombrePila = n => (String(n || '').trim().split(/\s+/)[0] || '');
 
